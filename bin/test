@@ -1,0 +1,26 @@
+":" ; exec "${LISP:-sbcl}" --script "$0" "$@"
+;;;; bin/test — chord's offline gates (inspect/gates.lisp): text normalisation, the
+;;;; learned letter-to-sound rules on held-out words, and text to IPA end to end.
+;;;; Exits 0 only if every check passed.  `bin/test --help'.
+
+(require :asdf)
+(when (intersection (uiop:command-line-arguments) '("-h" "--help") :test #'string=)
+  (format t "usage: bin/test~%~%Run chord's offline gates: the text normaliser, the letter-to-sound rules, and~%~
+             text to IPA.  No network, no voice needed (with GLASS_VOICE naming a voice's~%~
+             .graph, g2p-gate also checks that the voice knows every symbol).~%~%~
+             environment:~%  ~
+             LISP          the Lisp to run on (default: sbcl)~%  ~
+             GLASS_VOICE   a voice for g2p-gate's inventory check (optional)~%")
+  (uiop:quit 0))
+
+(let* ((repo (uiop:pathname-parent-directory-pathname (uiop:pathname-directory-pathname *load-truename*)))
+       (ql (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
+  (unless (or (find-package "QL") (not (probe-file ql))) (load ql))
+  (asdf:initialize-source-registry
+   `(:source-registry (:tree ,(uiop:pathname-parent-directory-pathname repo))
+                      (:exclude "vendor" "deps" ".claude" ".git") :inherit-configuration)))
+
+(uiop:quit (handler-case (progn (handler-bind ((warning #'muffle-warning))
+                                  (asdf:test-system "chord"))
+                                (format t "~&chord: every test passed~%") 0)
+             (error (e) (format t "~&chord: FAILED: ~a~%" e) 1)))

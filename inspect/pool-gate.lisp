@@ -1,6 +1,6 @@
 ;;;; pool-gate.lisp — does recycling dead data vectors change any answer?
 ;;;;
-;;;;     sbcl --dynamic-space-size 8192 --load inspect/pool-gate.lisp
+;;;;     $LISP --dynamic-space-size 8192 --load inspect/pool-gate.lisp
 ;;;;
 ;;;; RUN-MODEL hands a value's data vector back to *TENSOR-POOL* once the last
 ;;;; node that reads it has run, and MAKE-TENSOR takes from there rather than

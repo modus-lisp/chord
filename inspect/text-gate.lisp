@@ -1,6 +1,6 @@
 ;;;; text-gate.lisp — what text normalisation is measured by.
 ;;;;
-;;;;   sbcl --non-interactive --load inspect/text-gate.lisp
+;;;;   $LISP --non-interactive --load inspect/text-gate.lisp
 ;;;;
 ;;;; The contract under test:
 ;;;;
@@ -26,7 +26,9 @@
 ;;;; the listener, in a sentence that otherwise sounds perfectly fine.
 
 (require :asdf)
-(load "~/quicklisp/setup.lisp")
+(unless (find-package "QL")                ; --load skips no init file, bin/test has it already
+  (let ((ql (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
+    (when (probe-file ql) (load ql))))
 (handler-bind ((warning #'muffle-warning))
   (let ((*standard-output* (make-broadcast-stream)))
     (asdf:load-system :chord)))
@@ -34,9 +36,9 @@
 (defpackage #:chord-text-gate (:use #:cl))
 (in-package #:chord-text-gate)
 
-(defvar *pass* 0)
-(defvar *fail* 0)
-(defvar *known* 0)
+(defparameter *pass* 0)
+(defparameter *fail* 0)
+(defparameter *known* 0)
 
 (defun section (title)
   (format t "~&~%-- ~a ~a~%" title
@@ -411,4 +413,4 @@
 (format t "~&~%chord text gate: ~d passed, ~d failed, ~d known wrong~%"
         *pass* *fail* *known*)
 (finish-output)
-(sb-ext:exit :code (if (plusp *fail*) 1 0))
+(when (plusp *fail*) (error "chord text gate: ~d failed" *fail*))

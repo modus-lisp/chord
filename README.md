@@ -84,6 +84,9 @@ part-of-speech tag, which is a different problem.
     inspect/node-gate.lisp  every node against onnxruntime, in order
     inspect/pool-gate.lisp  recycled data vectors change no sample
     inspect/profile.lisp    where a synthesis spends its time
+    inspect/gates.lisp      the gates bin/test runs
+
+    bin/test                the offline gates
 
 The tensors, the graph interpreter and the ops are mill's. So are the two Python
 tools that turn a `.onnx` into something either of them can read — they run once
@@ -136,13 +139,20 @@ is why they ship.
 
 ## Running the gates
 
-    sbcl --non-interactive --load inspect/text-gate.lisp   ; 154 pass, 8 known wrong
-    sbcl --non-interactive --load inspect/lts-gate.lisp    ; 17 pass
-    sbcl --non-interactive --load inspect/g2p-gate.lisp    ; 31 pass
-    sbcl --dynamic-space-size 8192 --load inspect/pool-gate.lisp
-    sbcl --dynamic-space-size 8192 --load inspect/node-gate.lisp
+    bin/test        ; the first three below, in one image; a few seconds
 
-The first three need only what is in the repo. The last two need an exported
+`bin/test` is a Lisp file that runs on `$LISP` (default `sbcl`), and finds mill in a
+checkout beside this one; in an image, `(asdf:test-system "chord")`.  Each gate is
+also a script of its own:
+
+    $LISP --non-interactive --load inspect/text-gate.lisp   ; 154 pass, 8 known wrong
+    $LISP --non-interactive --load inspect/lts-gate.lisp    ; 17 pass
+    $LISP --non-interactive --load inspect/g2p-gate.lisp    ; 31 pass (30 without a voice)
+    $LISP --dynamic-space-size 8192 --load inspect/pool-gate.lisp
+    $LISP --dynamic-space-size 8192 --load inspect/node-gate.lisp
+
+The first three need only what is in the repo (g2p-gate's voice-inventory check runs
+when `$GLASS_VOICE` names a voice, and is skipped otherwise). The last two need an exported
 voice, and the node gate also needs onnxruntime fixtures — both of which are
 made with mill's tools, since neither is about speech:
 

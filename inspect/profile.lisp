@@ -1,7 +1,7 @@
 ;;;; profile.lisp — where does a synthesis run actually spend its time?
 ;;;;
-;;;;     sbcl --dynamic-space-size 8192 --load inspect/profile.lisp
-;;;;     CHORD_PROFILE_TEXT="some sentence" sbcl ... --load inspect/profile.lisp
+;;;;     $LISP --dynamic-space-size 8192 --load inspect/profile.lisp
+;;;;     CHORD_PROFILE_TEXT="some sentence" $LISP ... --load inspect/profile.lisp
 ;;;;
 ;;;; Two views, because they answer different questions:
 ;;;;

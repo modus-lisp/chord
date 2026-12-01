@@ -1,6 +1,6 @@
 ;;;; g2p-gate.lisp — what the front end is measured by, end to end.
 ;;;;
-;;;;   sbcl --non-interactive --load inspect/g2p-gate.lisp
+;;;;   $LISP --non-interactive --load inspect/g2p-gate.lisp
 ;;;;
 ;;;; Four different kinds of check, and it is worth being clear which is which:
 ;;;;
@@ -19,7 +19,9 @@
 ;;;; from that same dictionary; and for the sound of it, a person listening.
 
 (require :asdf)
-(load "~/quicklisp/setup.lisp")
+(unless (find-package "QL")                ; --load skips no init file, bin/test has it already
+  (let ((ql (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
+    (when (probe-file ql) (load ql))))
 (handler-bind ((warning #'muffle-warning))
   (let ((*standard-output* (make-broadcast-stream)))
     (asdf:load-system :chord)))
@@ -27,8 +29,8 @@
 (defpackage #:chord-g2p-gate (:use #:cl))
 (in-package #:chord-g2p-gate)
 
-(defvar *pass* 0)
-(defvar *fail* 0)
+(defparameter *pass* 0)
+(defparameter *fail* 0)
 
 (defun check (ok label &optional detail)
   (if ok (incf *pass*) (incf *fail*))
@@ -40,11 +42,11 @@
 
 (section "the voice knows every symbol we can say")
 
-(defvar *voice-path*
+(defparameter *voice-path*
   (or (sb-posix:getenv "GLASS_VOICE")
       "/mnt/lisp/chord/export/en_US-lessac-medium.graph"))
 
-(defvar *voice* (and (probe-file *voice-path*) (chord:load-voice *voice-path*)))
+(defparameter *voice* (and (probe-file *voice-path*) (chord:load-voice *voice-path*)))
 
 (if *voice*
     (let ((result (chord:arpabet-covers-inventory-p *voice*)))
@@ -167,4 +169,4 @@ time, and that is the whole argument for having a voice at all.")
 
 (format t "~&~%chord g2p gate: ~d passed, ~d failed~%" *pass* *fail*)
 (finish-output)
-(sb-ext:exit :code (if (plusp *fail*) 1 0))
+(when (plusp *fail*) (error "chord g2p gate: ~d failed" *fail*))

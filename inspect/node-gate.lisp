@@ -1,6 +1,6 @@
 ;;;; node-gate.lisp — compare every node against onnxruntime, in graph order.
 ;;;;
-;;;;     sbcl --dynamic-space-size 8192 --load inspect/node-gate.lisp
+;;;;     $LISP --dynamic-space-size 8192 --load inspect/node-gate.lisp
 ;;;;
 ;;;; A TTS engine gives one bit of feedback at the end: the audio sounds wrong.
 ;;;; That is not enough to find an arithmetic mistake in node 900 of 2755.  So

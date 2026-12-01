@@ -1,6 +1,6 @@
 ;;;; lts-gate.lisp — what the letter-to-sound rules are measured by.
 ;;;;
-;;;;   sbcl --non-interactive --load inspect/lts-gate.lisp
+;;;;   $LISP --non-interactive --load inspect/lts-gate.lisp
 ;;;;
 ;;;; The rules in src/lts-data.lisp were learned from data/cmudict.dict, so
 ;;;; measuring them on that dictionary only means anything on the part of it the
@@ -36,7 +36,9 @@
 ;;;; not a reason to move it.
 
 (require :asdf)
-(load "~/quicklisp/setup.lisp")
+(unless (find-package "QL")                ; --load skips no init file, bin/test has it already
+  (let ((ql (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
+    (when (probe-file ql) (load ql))))
 (handler-bind ((warning #'muffle-warning))
   (let ((*standard-output* (make-broadcast-stream)))
     (asdf:load-system :chord)))
@@ -44,8 +46,8 @@
 (defpackage #:chord-lts-gate (:use #:cl))
 (in-package #:chord-lts-gate)
 
-(defvar *pass* 0)
-(defvar *fail* 0)
+(defparameter *pass* 0)
+(defparameter *fail* 0)
 
 (defun check (ok label &optional detail)
   (if ok (incf *pass*) (incf *fail*))
@@ -129,14 +131,14 @@
 
 ;;; ---------------------------------------------------------------------------
 
-(defvar *dict* (merge-pathnames "../data/cmudict.dict"
+(defparameter *dict* (merge-pathnames "../data/cmudict.dict"
                                 (make-pathname :name nil :type nil
                                                :defaults *load-truename*)))
 
 (section "the dictionary and the split")
 
-(defvar *entries* (read-entries *dict*))
-(defvar *test* (loop for i below (length *entries*)
+(defparameter *entries* (read-entries *dict*))
+(defparameter *test* (loop for i below (length *entries*)
                      when (test-slice-p i) collect (aref *entries* i)))
 
 (format t "  ~:d usable entries, ~:d of them held out as the test slice~%"
@@ -179,7 +181,7 @@
 
 (section "held-out accuracy")
 
-(defvar *results* '())
+(defparameter *results* '())
 
 (let ((words 0) (exact 0) (bare 0) (phones 0) (errors 0) (bare-errors 0)
       (start (get-internal-real-time)))
@@ -287,4 +289,4 @@
 (format t "~%~a~%~d passed, ~d failed.~%"
         (make-string 64 :initial-element #\=) *pass* *fail*)
 (finish-output)
-(sb-ext:exit :code (if (zerop *fail*) 0 1))
+(when (plusp *fail*) (error "chord lts gate: ~d failed" *fail*))

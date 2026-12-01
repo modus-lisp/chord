@@ -1,6 +1,6 @@
 ;;;; learn-lts.lisp — learn chord's letter-to-sound rules from CMUdict.
 ;;;;
-;;;;   sbcl --non-interactive --load tools/learn-lts.lisp
+;;;;   $LISP --non-interactive --load tools/learn-lts.lisp
 ;;;;
 ;;;; Writes src/lts-data.lisp.  Nothing in here runs at speech time: this is the
 ;;;; compiler, src/lts.lisp is the interpreter, and src/lts-data.lisp is the

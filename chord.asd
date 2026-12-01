@@ -24,7 +24,16 @@
                              (:file "lexicon")
                              (:file "arpabet")
                              (:file "text")
-                             (:file "g2p")))))
+                             (:file "g2p"))))
+  :in-order-to ((asdf:test-op (asdf:test-op "chord/test"))))
+
+;; The offline gates (bin/test): the text normaliser, the letter-to-sound rules, text to IPA.
+(asdf:defsystem #:chord/test
+  :description "chord's offline gates: text-gate, lts-gate and g2p-gate, in one image."
+  :depends-on (#:chord)
+  :components ((:module "inspect" :components ((:file "gates"))))
+  ;; RUN signals an error when a gate fails: test-op ignores what PERFORM returns.
+  :perform (asdf:test-op (o c) (uiop:symbol-call '#:chord.test '#:run)))
 
 ;; Fetching a voice needs an HTTPS client, and weft's is pure CL — but a chord that only ever
 ;; loads a voice already on disk should not have to carry a TLS stack, so it is a separate system.
